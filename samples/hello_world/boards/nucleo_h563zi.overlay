@@ -1,0 +1,34 @@
+/*
+ * Use HSI (Internal High Speed) clock instead of HSE
+ * This avoids dependency on ST-LINK providing external clock
+ * 
+ * PLL Calculation for 250MHz system clock (max frequency for STM32H563):
+ * HSI = 64MHz
+ * PLL input = 64MHz / div-m = 64MHz / 16 = 4MHz (valid range: 1-16MHz)
+ * VCO = 4MHz * mul-n = 4MHz * 125 = 500MHz (valid WIDE range: 192-836MHz)
+ * P output = 500MHz / div-p = 500MHz / 2 = 250MHz (system clock)
+ */
+
+&clk_hse {
+	status = "disabled";
+};
+
+&clk_hsi {
+	status = "okay";
+};
+
+&pll {
+	div-m = <16>;       /* 64MHz / 16 = 4MHz PLL input */
+	mul-n = <125>;      /* 4MHz * 125 = 500MHz VCO */
+	div-p = <2>;        /* 500MHz / 2 = 250MHz */
+	div-q = <4>;        /* 500MHz / 4 = 125MHz */
+	div-r = <4>;        /* 500MHz / 4 = 125MHz */
+	clocks = <&clk_hsi>;  /* Use HSI instead of HSE */
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(250)>;
+};
+
